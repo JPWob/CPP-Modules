@@ -15,6 +15,11 @@ Test cmd
 	./PmergeMe $(shuf -i 1-100000 -n 50 | tr "\n" " ")
 	./PmergeMe $(shuf -i 1-100000 -n 3000 | tr "\n" " ")
 
+
+./PmergeMe 54522345 342634567 21  3467 5678 567  
+
+Time to process a range of 6 elements with std::vector : 21.00000 us weird
+Time to process a range of 6 elements with std::deque  : 10.00000 us
 */
 
 
@@ -73,7 +78,7 @@ struct ItemDeque {
 std::vector<ItemVector> sort_vector(std::vector<ItemVector>& vec, int argc);
 std::deque<ItemDeque>   sort_deque(std::deque<ItemDeque>& deq, int argc);
 double                  get_time_us();
-bool                    parse_positive_int(const char* str, unsigned int& out) ;
+unsigned int            parse_positive_int(const char* str);
 
 //std::vector<Item>&  sort_vector(std::vector<Item>& vec);
 

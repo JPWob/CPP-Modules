@@ -1,19 +1,13 @@
 #include "BitcoinExchange.hpp"
 
-bool getDate(std::string& date){
-    if(!isValidDate(date)){
-        std::cerr << "Error: invalid date format: "<< date << std::endl;
-        return false;
-    }
-    return true;
-}
 
-bool getFactor(std::string& line, double& factor){
+
+bool getFactor(const std::string& f, double& factor){
     
     char leftover;
-	std::stringstream ss(line);
+	std::stringstream ss(f);
 
-
+	//std::cout << "f: " << f << std::endl;
     if(ss >> factor && !(ss >> leftover)){
         if(factor < 0){
             std::cerr << "Error: not a positive number." << std::endl;
@@ -33,23 +27,10 @@ bool getFactor(std::string& line, double& factor){
 }
 
 
-bool isHeader(std::string& line){
-    if(line == "date | value") 
-        return true;
-    else 
-        return false;
-}
-
-
 bool isValidDate(std::string& date) {
-
-    //std::cout << "Checking date: " << date << "Check lenght " << date.length() << std::endl; // Debugging line
-    // 1. Must be exactly 10 characters long
-    if (date.length() != 11)
-        return false;
-
-    // 3. Every other character must be a digit
     
+	//std::cerr << "Date passed: " << date << "." << std::endl;
+
     int year  = (date[0] - '0') * 1000 + (date[1] - '0') * 100 + (date[2] - '0') * 10   + (date[3] - '0');
     int month = (date[5] - '0') * 10   + (date[6] - '0');
     int day   = (date[8] - '0') * 10   + (date[9] - '0');
@@ -59,7 +40,7 @@ bool isValidDate(std::string& date) {
         return false;
     }   
     if ((month < 1 || month > 12) || (day < 1 || day > 31)) {
-        std::cerr << "Error: invalid date: " << date << std::endl;
+        std::cerr << "Error: Month/day out of range: " << date << std::endl;
         return false;
     }
 	int daysInMonth[] = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
@@ -67,27 +48,72 @@ bool isValidDate(std::string& date) {
         daysInMonth[1] = 29;
 
     if (day > daysInMonth[month - 1]) {
-        std::cerr << "Error: invalid date: " << date << std::endl;
+        std::cerr << "Error: Invalid Day in Month " << date << std::endl;
         return false;
     }
     return true;
 }
 
+
 bool checkFormat(std::string& line){
 
-    if (line[4] != '-' || line[7] != '-' || line[10] != ' ' || line[11] != '|'){
-        std::cerr << "Error: bad format1 => " << line << std::endl;
+    if (line[4] != '-' || line[7] != '-' || line[10] != ' ' || line[11] != '|' || line[12] != ' '){
+        std::cerr << "Error: bad format: \"" << line << "\""<< std::endl;
         return false;
     }
 	for (size_t i = 0; i < 10; ++i) {
         if (i == 4 || i == 7) 
             continue;
         if ((line[i] < '0' || line[i] > '9')){
-        	std::cerr << "Error: bad format2 => \"" << line << "\" Buchtsabe " << line[i] << " Index " << i << std::endl;
+        	std::cerr << "Error: Invalid Char  => \"" << line << "\" Char: " << line[i] << " Index " << i << std::endl;
         	return false;
     	}
     }
     return true;
+}
+
+bool isHeader(const std::string& line){
+    if(line == "date | value") 
+        return true;
+    else 
+        return false;
+}
+
+int input_file(std::map<std::string, double>& map_csv, char*& filename ){
+    
+	// Create stream, open file
+    std::ifstream inFile(filename);
+    if(!inFile.is_open()){
+        std::cerr << "Error opening file: "<< filename << std::endl;
+        return -1; 
+    }
+    
+    std::string line;
+	
+	std::getline(inFile, line);
+	if(!isHeader(line)){
+		std::cerr << "Error in Header Input file "<< filename << std::endl;
+        return -1; 
+	}
+	
+	// Read the file line by line
+    while(std::getline(inFile, line)){					//reading one line
+        
+		if(!checkFormat(line))
+			continue; 
+
+		std::string date = line.substr(0, 10);
+        if(!isValidDate(date))
+			continue;
+		
+		double factor;
+		if (!getFactor(line.substr(13), factor))
+    		continue;
+        //std::cerr << "Factor " << factor << std::endl; 
+		printValue(map_csv, date, factor);
+        
+    }
+    return 1;
 }
 
 

@@ -38,7 +38,14 @@ bool isValidInput(const std::string& input){
     return true;
 }
 
-bool calculate(const std::string& input, std::stack<int>& rpn){
+
+/*
+1.  Scan left to right: It reads input one character at a time and ignores spaces.
+2.  Whenever it sees a digit (std::isdigit(c)), it converts the ASCII character to an integer (c - '0') and pushes it onto the rpn stack.
+3. 	Whenever it hits an operator: Pop the two elements, execute operation and push back the result
+*/
+
+bool calculate(const std::string& input, std::stack<int, std::list<int> >& rpn){
 
     int result = 0;
     for(size_t i = 0; i < input.length(); ++i){
@@ -50,6 +57,7 @@ bool calculate(const std::string& input, std::stack<int>& rpn){
 		if(std::isdigit(c))
             rpn.push(c - '0');
         else{
+			//Check rpn.size() < 2 so it doesn't pop from an empty/too-small stack.
             if(rpn.size() < 2){
                 std::cerr << "Error: Invalid operation order." << std::endl;
                 return false;
@@ -77,6 +85,11 @@ bool calculate(const std::string& input, std::stack<int>& rpn){
             rpn.push(result);
         }
     }
+	//only one number as result
+	if (rpn.size() != 1) {
+    	std::cerr << "Error: Invalid expression." << std::endl;
+    	return false;
+	}
     return true;
 }
 

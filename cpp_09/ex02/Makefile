@@ -3,7 +3,7 @@ CPP = c++
 CPPFLAGS = -Wall -Wextra -Werror -std=c++98
 
 # Files
-SRCS = main.cpp helper.cpp
+SRCS = main.cpp PmergeMe.cpp
 NAME = PmergeMe
 
 # Object files go into .o/ folder
